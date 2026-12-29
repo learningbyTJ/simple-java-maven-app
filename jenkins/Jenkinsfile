@@ -1,14 +1,14 @@
 pipeline {
     agent {
         docker {
-            image 'maven:3.10.3-eclipse-temurin-21'
+            image 'maven:3.10.3-eclipse-temurin-25'
             args '-v maven-repo:/root/.m2'
         }
     }
     stages {
         stage('Build') {
             steps {
-                sh 'mvn -B verify'
+                sh './mvnw -B verify'
             }
             post {
                 always {

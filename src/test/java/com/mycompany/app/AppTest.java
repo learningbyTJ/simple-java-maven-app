@@ -2,17 +2,18 @@ package com.mycompany.app;
 
 import java.io.ByteArrayOutputStream;
 import java.io.PrintStream;
+import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
-import org.junit.After;
-import static org.junit.Assert.*;
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNotNull;
 
 /**
  * Unit test for simple App.
  */
 public class AppTest
 {
-
+    private final PrintStream originalOut = System.out;
     private final ByteArrayOutputStream outContent = new ByteArrayOutputStream();
 
     @Before
@@ -20,29 +21,20 @@ public class AppTest
         System.setOut(new PrintStream(outContent));
     }
 
+    @After
+    public void restoreStreams() {
+        System.setOut(originalOut);
+    }
+
     @Test
     public void testAppConstructor() {
-        try {
-            new App();
-        } catch (Exception e) {
-            fail("Construction failed.");
-        }
+        assertNotNull(new App());
     }
 
     @Test
     public void testAppMain()
     {
         App.main(null);
-        try {
-            assertEquals("Hello World!" + System.getProperty("line.separator"), outContent.toString());
-        } catch (AssertionError e) {
-            fail("\"message\" is not \"Hello World!\"");
-        }
+        assertEquals("Hello World!" + System.lineSeparator(), outContent.toString());
     }
-
-    @After
-    public void cleanUpStreams() {
-        System.setOut(null);
-    }
-
 }

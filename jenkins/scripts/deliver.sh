@@ -8,7 +8,7 @@ echo 'into the local Maven repository, which will ultimately be stored in'
 echo 'Jenkins''s local Maven repository (and the "maven-repository" Docker data'
 echo 'volume).'
 set -x
-./mvnw -B jar:jar install:install "${HELP}:evaluate" -Dexpression=project.name
+./mvnw -B jar:jar install:install
 set +x
 
 echo 'The following command extracts the value of the <name/> element'

@@ -1,0 +1,33 @@
+# Copy to .github/workflows/guardrail.yml and scripts/scan_pr.py (or change the path below).
+# Repository variables (Settings > Secrets and variables > Actions > Variables):
+#   GUARDRAIL_ROLE_ARN, GUARDRAIL_ID, GUARDRAIL_VERSION
+name: guardrail-scan
+
+on:
+  pull_request:
+    branches: [legacy-java8]
+
+permissions:
+  id-token: write   # needed to get the OIDC token for AWS
+  contents: read
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.GUARDRAIL_ROLE_ARN }}
+          aws-region: us-east-1
+
+      - name: Scan the lines added by this pull request
+        run: |
+          git diff "origin/${{ github.base_ref }}...HEAD" \
+            | python3 scripts/scan_pr.py \
+                --guardrail-id "${{ vars.GUARDRAIL_ID }}" \
+                --guardrail-version "${{ vars.GUARDRAIL_VERSION }}" \
+                --source OUTPUT
